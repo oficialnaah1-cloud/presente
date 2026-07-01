@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Enquanto Existirem Estrelas</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+
+html, body {
+margin: 0;
+padding: 0;
+overflow: hidden;
+background: black;
+font-family: 'Inter', sans-serif;
+color: white;
+}
+
+canvas {
+position: fixed;
+top: 0;
+left: 0;
+}
+
+#ui {
+position: absolute;
+width: 100%;
+height: 100%;
+display: flex;
+justify-content: center;
+align-items: center;
+flex-direction: column;
+text-align: center;
+z-index: 10;
+}
+
+button {
+background: rgba(255,255,255,0.1);
+border: 1px solid rgba(255,255,255,0.3);
+color: white;
+padding: 12px 20px;
+border-radius: 20px;
+cursor: pointer;
+backdrop-filter: blur(10px);
+transition: 0.3s;
+}
+
+button:hover {
+background: rgba(255,255,255,0.2);
+}
+
+#text {
+max-width: 600px;
+font-size: 18px;
+line-height: 1.6;
+opacity: 0;
+transition: 2s;
+}
+
+.star {
+position: absolute;
+width: 4px;
+height: 4px;
+background: white;
+border-radius: 50%;
+cursor: pointer;
+box-shadow: 0 0 10px white;
+animation: pulse 3s infinite;
+}
+
+@keyframes pulse {
+0%,100% { transform: scale(1); opacity: 0.8; }
+50% { transform: scale(1.5); opacity: 1; }
+}
+
+.fade {
+opacity: 0;
+transition: 2s;
+}
+</style>
+</head>
+<body>
+
+<canvas id="sky"></canvas>
+
+<div id="ui">
+<h1>Enquanto Existirem Estrelas</h1>
+<button onclick="start()">Abrir meu presente</button>
+<p id="text"></p>
+</div>
+
+<audio id="wind" loop>
+<source src="https://cdn.pixabay.com/audio/2022/03/15/audio_9c1b0f3c3f.mp3">
+</audio>
+
+<audio id="music" loop>
+<source src="https://cdn.pixabay.com/audio/2022/08/04/audio_2b7f2d1c1f.mp3">
+</audio>
+
+<script>
+const canvas = document.getElementById("sky");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let stars = [];
+
+for(let i=0;i<200;i++){
+stars.push({
+x: Math.random()*canvas.width,
+y: Math.random()*canvas.height,
+r: Math.random()*1.5
+});
+}
+
+function draw(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle = "black";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle = "white";
+
+stars.forEach(s=>{
+ctx.beginPath();
+ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+ctx.fill();
+});
+requestAnimationFrame(draw);
+}
+
+draw();
+
+// cenas
+let scene = 0;
+
+function start(){
+document.getElementById("wind").play();
+document.getElementById("music").volume = 0;
+document.getElementById("music").play();
+
+document.getElementById("ui").classList.add("fade");
+
+setTimeout(()=>{
+document.getElementById("ui").style.display="none";
+spawnInteractiveStars();
+scene1();
+},2000);
+}
+
+function fadeMusic(){
+let m = document.getElementById("music");
+let vol = 0;
+let i = setInterval(()=>{
+if(vol < 0.5){
+vol += 0.01;
+m.volume = vol;
+}else{
+clearInterval(i);
+}
+},200);
+}
+
+function scene1(){
+fadeMusic();
+createMessage("Janeiro de 2025... uma mensagem mudou tudo.");
+setTimeout(scene2,5000);
+}
+
+function scene2(){
+createMessage("Algumas pessoas entram por acaso... mas ficam por escolha.");
+setTimeout(scene3,5000);
+}
+
+function scene3(){
+createMessage("Agora explore o céu... cada estrela guarda uma memória.");
+}
+
+function createMessage(text){
+let el = document.getElementById("text");
+el.style.opacity = 1;
+el.innerText = text;
+}
+
+// ⭐ estrelas interativas
+function spawnInteractiveStars(){
+for(let i=0;i<8;i++){
+let star = document.createElement("div");
+star.className = "star";
+star.style.left = Math.random()*window.innerWidth + "px";
+star.style.top = Math.random()*window.innerHeight + "px";
+
+star.onclick = ()=>{
+star.style.background = "gold";
+star.style.boxShadow = "0 0 20px gold";
+star.innerText = "✨";
+
+if(document.querySelectorAll(".star.clicked").length === 7){
+finalConstellation();
+}
+
+star.classList.add("clicked");
+
+let messages = [
+"Lealdade",
+"Empatia",
+"Honra",
+"Caráter",
+"Educação",
+"Companheirismo",
+"Gentileza",
+"Humor"
+];
+
+alert(messages[i]);
+};
+
+document.body.appendChild(star);
+}
+}
+
+function finalConstellation(){
+createMessage("Constelação Gustavo formada...");
+setTimeout(finalScene,4000);
+}
+
+function finalScene(){
+document.body.innerHTML = "";
+document.body.style.background = "black";
+
+let msg = document.createElement("div");
+msg.style.position="absolute";
+msg.style.top="50%";
+msg.style.left="50%";
+msg.style.transform="translate(-50%,-50%)";
+msg.style.textAlign="center";
+msg.style.fontSize="22px";
+
+msg.innerHTML = `
+<p>Você merece ser amado.</p>
+<p style="opacity:0.6">Obrigada por existir.</p>
+<p style="margin-top:20px;">— Amanda</p>
+`;
+
+document.body.appendChild(msg);
+}
+</script>
+
+</body>
+</html>
